@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Data KTP</title>
+    <!-- Load jQuery safely -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Load SweetAlert2 for notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #0b5ed7;
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --white: #ffffff;
+            --danger-color: #dc3545;
+            --danger-hover: #bb2d3b;
+            --edit-color: #0dcaf0;
+            --edit-hover: #31d2f2;
+            --border-color: #dee2e6;
+            --reset-color: #6c757d;
+            --reset-hover: #5c636a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+        }
+
+        .card-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--reset-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--reset-hover);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+
+        .btn-edit {
+            background-color: var(--edit-color);
+            color: #000;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--edit-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background-color: var(--primary-color);
+            color: var(--white);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        table tr:hover {
+            background-color: #e9ecef;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Sistem Manajemen Data KTP</h1>
+        <p>Aplikasi Full-stack CRUD KTP Indonesia</p>
+    </div>
+
+    <div class="container">
+        <!-- Form Section -->
+        <div class="card">
+            <h2 class="card-title" id="formTitle">Tambah Data KTP</h2>
+            <form id="ktpForm">
+                <input type="hidden" id="ktpId" name="ktpId">
+                
+                <div class="form-group">
+                    <label for="nomorKtp">Nomor KTP (16 Digit)</label>
+                    <input type="text" id="nomorKtp" class="form-control" maxlength="16" required placeholder="Masukkan 16 digit Nomor KTP" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+
+                <div class="form-group">
+                    <label for="namaLengkap">Nama Lengkap</label>
+                    <input type="text" id="namaLengkap" class="form-control" required placeholder="Masukkan Nama Lengkap">
+                </div>
+
+                <div class="form-group">
+                    <label for="alamat">Alamat Lengkap</label>
+                    <textarea id="alamat" class="form-control" rows="3" required placeholder="Masukkan Alamat Lengkap"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="tanggalLahir">Tanggal Lahir</label>
+                    <input type="date" id="tanggalLahir" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="jenisKelamin">Jenis Kelamin</label>
+                    <select id="jenisKelamin" class="form-control" required>
+                        <option value="" disabled selected>Pilih Jenis Kelamin...</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btnSimpan">Simpan</button>
+                    <button type="button" class="btn btn-secondary" id="btnReset">Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table Section -->
+        <div class="card">
+            <h2 class="card-title">Daftar Data KTP</h2>
+            <div class="table-responsive">
+                <table id="ktpTable">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nomor KTP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Alamat</th>
+                            <th>Tanggal Lahir</th>
+                            <th>Jenis Kelamin</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be loaded via AJAX -->
+                        <tr>
+                            <td colspan="7" class="empty-state">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Use full URL to avoid CORS/Path issues if the HTML file is double-clicked
+        const API_BASE_URL = 'http://localhost:8080/ktp';
+
+        $(document).ready(function() {
+            // Load initial data
+            loadKtpData();
+
+            // Handle Form Submissions
+            $('#ktpForm').submit(function(e) {
+                e.preventDefault();
+                saveKtpData();
+            });
+
+            // Handle Reset explicitly
+            $('#btnReset').click(function() {
+                resetForm();
+            });
+        });
+
+        // 1. GET - Fetch all KTP data
+        function loadKtpData() {
+            $.ajax({
+                url: API_BASE_URL,
+                type: 'GET',
+                success: function(response) {
+                    const tbody = $('#ktpTable tbody');
+                    tbody.empty();
+
+                    if (response.status === 'success' && response.data && response.data.length > 0) {
+                        $.each(response.data, function(index, ktp) {
+                            const row = `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td><strong>${ktp.nomorKtp}</strong></td>
+                                    <td>${ktp.namaLengkap}</td>
+                                    <td>${ktp.alamat}</td>
+                                    <td>${ktp.tanggalLahir}</td>
+                                    <td>${ktp.jenisKelamin}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-edit" onclick="editKtp(${ktp.id})">Edit</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteKtp(${ktp.id}, '${ktp.nomorKtp}')">Hapus</button>
+                                    </td>
+                                </tr>
+                            `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="7" class="empty-state">Belum ada data KTP terdaftar.</td></tr>');
+                    }
+                },
+                error: function(xhr) {
+                    showError('Gagal memuat data: ' + getErrorMessage(xhr));
+                }
+            });
+        }
+
+        // 2. POST / PUT - Save or Update data
+        function saveKtpData() {
+            const ktpId = $('#ktpId').val(); // if exists, we update. otherwise create.
+            const url = ktpId ? `${API_BASE_URL}/${ktpId}` : API_BASE_URL;
+            const method = ktpId ? 'PUT' : 'POST';
+
+            const payload = {
+                nomorKtp: $('#nomorKtp').val(),
+                namaLengkap: $('#namaLengkap').val(),
+                alamat: $('#alamat').val(),
+                tanggalLahir: $('#tanggalLahir').val(),
+                jenisKelamin: $('#jenisKelamin').val()
+            };
+
+            if (payload.nomorKtp.length !== 16) {
+                showError('Nomor KTP harus terdiri dari 16 digit!');
+                return;
+            }
+
+            $.ajax({
+                url: url,
+                type: method,
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function(response) {
+                    if (response.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: response.message,
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                        resetForm();
+                        loadKtpData(); // refresh table
+                    }
+                },
+                error: function(xhr) {
+                    showError(getErrorMessage(xhr));
+                }
+            });
+        }
+
+        // 3. Edit Handler - Pre-fill data
+        function editKtp(id) {
+            $.ajax({
+                url: `${API_BASE_URL}/${id}`,
+                type: 'GET',
+                success: function(response) {
+                    if (response.status === 'success' && response.data) {
+                        const ktp = response.data;
+                        $('#ktpId').val(ktp.id);
+                        $('#nomorKtp').val(ktp.nomorKtp);
+                        $('#namaLengkap').val(ktp.namaLengkap);
+                        $('#alamat').val(ktp.alamat);
+                        $('#tanggalLahir').val(ktp.tanggalLahir);
+                        $('#jenisKelamin').val(ktp.jenisKelamin);
+
+                        // Update UI for Edit state
+                        $('#formTitle').text('Edit Data KTP (ID: ' + id + ')');
+                        $('#btnSimpan').text('Update Data');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                },
+                error: function(xhr) {
+                    showError('Gagal mengambil data KTP: ' + getErrorMessage(xhr));
+                }
+            });
+        }
+
+        // 4. DELETE - Delete data with confirmation
+        function deleteKtp(id, nktp) {
+            Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: `Apakah Anda yakin ingin menghapus KTP dengan nomor ${nktp}?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `${API_BASE_URL}/${id}`,
+                        type: 'DELETE',
+                        success: function(response) {
+                            if (response.status === 'success') {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Terhapus!',
+                                    text: response.message,
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                loadKtpData(); // refresh table
+
+                                // If the user was editing the deleted row, reset form
+                                if ($('#ktpId').val() == id) {
+                                    resetForm();
+                                }
+                            }
+                        },
+                        error: function(xhr) {
+                            showError('Gagal menghapus data: ' + getErrorMessage(xhr));
+                        }
+                    });
+                }
+            });
+        }
+
+        // Reset form utility
+        function resetForm() {
+            $('#ktpForm')[0].reset();
+            $('#ktpId').val('');
+            $('#formTitle').text('Tambah Data KTP');
+            $('#btnSimpan').text('Simpan');
+        }
+
+        // Error message extractor
+        function getErrorMessage(xhr) {
+            if (xhr.responseJSON) {
+                let msg = xhr.responseJSON.message || 'Terjadi kesalahan sistem';
+                // If there is validation data (400 Bad Request)
+                if (xhr.responseJSON.data && typeof xhr.responseJSON.data === 'object') {
+                    const errors = [];
+                    for (const key in xhr.responseJSON.data) {
+                        errors.push(`- ${xhr.responseJSON.data[key]}`);
+                    }
+                    if (errors.length > 0) {
+                        msg += "\n\n" + errors.join('\n');
+                    }
+                }
+                return msg;
+            }
+            return 'Tidak dapat terhubung ke server (' + xhr.status + ')';
+        }
+
+        // Show Error SweetAlert
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Terjadi Kesalahan',
+                text: message,
+                confirmButtonColor: '#dc3545'
+            });
+        }
+    </script>
+</body>
+</html>
